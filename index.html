@@ -11,49 +11,119 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html {
-      min-height: 100%;
-      background-color: #4a92cc;
-    }
+    html { background-color: #3a7cbc; }
     body {
       min-height: 100vh;
       min-height: 100dvh;
       font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: #fff;
       overflow-x: hidden;
-      background-color: #4a92cc;
+      background-color: #3a7cbc;
       background-image:
-        radial-gradient(circle at 30% 28%, rgba(190, 236, 255, .30), transparent 42%),
-        radial-gradient(circle at 72% 74%, rgba(20, 70, 150, .30), transparent 48%),
-        linear-gradient(120deg, #3b86c6, #4f9bd9, #3a7cbc, #5fb0e6, #4288cb, #3d8ac8);
-      padding:
-        calc(env(safe-area-inset-top, 0px) + 20px)
-        clamp(16px, 4vw, 32px)
-        calc(env(safe-area-inset-bottom, 0px) + 28px);
+        radial-gradient(circle at 30% 20%, rgba(190, 236, 255, .35), transparent 45%),
+        radial-gradient(circle at 75% 80%, rgba(10, 50, 140, .45), transparent 50%),
+        linear-gradient(160deg, #2ea7e8 0%, #3a7cbc 40%, #1f5fc2 75%, #1a3fa0 100%);
     }
 
-    .wrap {
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
+    /* ---------- Фоновые шарики и конфетти ---------- */
+    .fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .balloon {
+      position: absolute;
+      bottom: -180px;
+      width: var(--s, 60px);
+      height: calc(var(--s, 60px) * 1.2);
+      border-radius: 50% 50% 46% 46%;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .95) 0 5%, rgba(255, 255, 255, .25) 13%, transparent 24%),
+        radial-gradient(circle at 68% 78%, rgba(0, 50, 150, .42), transparent 58%),
+        linear-gradient(160deg, #a6ecff 0%, #3bb3ff 38%, #1670e0 78%, #0c4aa6 100%);
+      box-shadow: inset -8px -10px 18px rgba(0, 30, 110, .30), 0 10px 22px rgba(0, 20, 80, .28);
+      opacity: .95;
+      animation: rise var(--t, 3s) linear var(--d, 0s) both;
+    }
+    .balloon::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 12px;
+      height: 12px;
+      background: #0c4aa6;
+      border-radius: 40% 40% 50% 50%;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 4px);
+      width: 1.5px;
+      height: 64px;
+      background: linear-gradient(rgba(255, 255, 255, .85), rgba(255, 255, 255, .2));
+      transform: translateX(-50%);
+    }
+    @keyframes rise {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(var(--x, 20px), -130vh); }
+    }
+    /* Мелкие частички, которые медленно плывут после залпа */
+    .flake {
+      position: absolute;
+      top: -30px;
+      left: 0;
+      animation: flakeFall var(--fd, 8s) linear var(--fdl, 0s) infinite;
+    }
+    .flake span {
+      display: block;
+      width: var(--fw, 6px);
+      height: calc(var(--fw, 6px) * .5);
+      border-radius: 1px;
+      background: var(--fc, #ffd34d);
+      animation: sway var(--sw, 1.8s) ease-in-out infinite alternate;
+    }
+    @keyframes flakeFall {
+      0%   { transform: translateY(0); opacity: 0; }
+      10%  { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { transform: translateY(105vh); opacity: 0; }
+    }
+    @keyframes sway {
+      from { transform: translateX(calc(var(--sx, 14px) * -1)) rotate(-25deg); }
+      to   { transform: translateX(var(--sx, 14px)) rotate(35deg); }
+    }
+    .confetti {
+      position: absolute;
+      top: -20px;
+      width: var(--cw, 10px);
+      height: calc(var(--cw, 10px) * .45);
+      border-radius: 2px;
+      background: var(--cc, #ffd34d);
+      animation: fall var(--cd, 3.2s) cubic-bezier(.2, .6, .4, 1) var(--cdl, 0s) forwards;
+    }
+    @keyframes fall {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--cx, 0px), 105vh) rotate(var(--cr, 720deg)); opacity: .9; }
     }
 
-    /* Hero: звёзды и текст */
-    .hero {
+    /* ---------- Первый экран: всё по центру ---------- */
+    .screen {
       position: relative;
-      width: 100%;
-      padding: clamp(24px, 6vh, 56px) 0 clamp(16px, 3vh, 28px);
+      z-index: 1;
+      overflow: visible;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 20px) clamp(16px, 5vw, 32px);
     }
+    .hero { position: relative; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+
     .star {
       position: absolute;
-      z-index: 0;
+      z-index: -1;
       width: var(--w, 14%);
       height: auto;
       pointer-events: none;
@@ -69,74 +139,97 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-8px); }
     }
+    @keyframes pop {
+      0%   { opacity: 0; transform: translateY(30px) scale(.6); }
+      70%  { opacity: 1; transform: translateY(-6px) scale(1.06); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     h1 {
-      position: relative;
-      z-index: 1;
-      font-size: clamp(26px, 7.4vw, 48px);
+      font-size: clamp(28px, 8vw, 52px);
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.06;
       letter-spacing: .4px;
-      text-shadow: 0 4px 0 rgba(0, 40, 90, .22);
+      text-shadow: 0 4px 0 rgba(0, 40, 90, .25), 0 0 26px rgba(120, 220, 255, .55);
       overflow-wrap: break-word;
+      animation: pop .9s cubic-bezier(.2, .9, .3, 1.2) .15s both;
     }
     .sub {
-      position: relative;
-      z-index: 1;
       margin-top: 14px;
       font-size: clamp(17px, 4.8vw, 26px);
       font-weight: 800;
       line-height: 1.25;
       text-shadow: 0 2px 0 rgba(0, 40, 90, .2);
+      animation: pop .9s cubic-bezier(.2, .9, .3, 1.2) .4s both;
     }
     .seal {
-      position: relative;
-      z-index: 1;
-      margin-top: clamp(20px, 4vh, 32px);
+      margin: clamp(14px, 3vh, 24px) 0 clamp(4px, 1vh, 10px);
       font-size: clamp(64px, 20vw, 96px);
       line-height: 1;
       filter: drop-shadow(0 12px 14px rgba(0, 30, 70, .35));
-      animation: bob 3.6s ease-in-out infinite;
+      animation: pop .9s cubic-bezier(.2, .9, .3, 1.2) .6s both, bob 3.6s ease-in-out 1.5s infinite;
     }
-
     .download {
-      position: relative;
-      z-index: 1;
-      margin-top: clamp(20px, 4vh, 28px);
+      margin-top: clamp(18px, 4vh, 28px);
       display: inline-block;
       max-width: 100%;
-      padding: 16px clamp(24px, 6vw, 40px);
+      padding: 18px clamp(28px, 7vw, 44px);
       border-radius: 999px;
-      background: #fff;
+      background: linear-gradient(180deg, #ffffff, #e3f4ff);
       color: #1a6fc4;
-      font-size: clamp(17px, 4.6vw, 20px);
+      font-size: clamp(18px, 5vw, 22px);
       font-weight: 900;
       text-decoration: none;
-      box-shadow: 0 8px 18px rgba(0, 30, 70, .3);
+      box-shadow: 0 10px 24px rgba(0, 30, 70, .35), 0 0 0 6px rgba(255, 255, 255, .18);
+      animation: pop .9s cubic-bezier(.2, .9, .3, 1.2) .8s both;
       transition: transform .15s ease;
     }
-    .download:active { transform: scale(.97); }
+    .download:active { transform: scale(.96); }
+    .hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      opacity: .85;
+      animation: fade 1s ease 1.4s both;
+    }
+    @keyframes fade { from { opacity: 0; } to { opacity: .85; } }
 
-    /* Блок предупреждения */
-    .card {
-      width: 100%;
-      margin-top: clamp(12px, 3vh, 24px);
-      padding: clamp(18px, 4vw, 24px);
-      border-radius: 22px;
-      background: rgba(255, 255, 255, .16);
-      border: 1px solid rgba(255, 255, 255, .35);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      text-align: left;
+    /* ---------- Предупреждение: появляется при прокрутке ---------- */
+    .warn {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, 560px);
+      margin: 0 auto 48px;
+      padding: clamp(20px, 5vw, 28px);
+      border-radius: 26px;
+      background: linear-gradient(170deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08));
+      border: 2px solid rgba(255, 255, 255, .55);
+      box-shadow: 0 14px 40px rgba(0, 25, 80, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(40px) scale(.96);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.2, .9, .3, 1.1);
     }
-    .card h2 {
-      font-size: clamp(20px, 5.6vw, 24px);
+    .warn.in { opacity: 1; transform: none; }
+    .warn-badge {
+      display: block;
+      width: max-content;
+      margin: -46px auto 12px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe16b, #ffb300);
+      color: #6a3b00;
+      font-size: clamp(18px, 5vw, 22px);
       font-weight: 900;
-      margin-bottom: 12px;
-      text-align: center;
-      text-shadow: 0 2px 0 rgba(0, 40, 90, .2);
+      letter-spacing: 1px;
+      box-shadow: 0 6px 14px rgba(90, 50, 0, .35);
     }
-    .card p {
+    .warn p {
       font-size: clamp(15px, 4.2vw, 17px);
       line-height: 1.5;
       font-weight: 700;
@@ -144,33 +237,44 @@
       text-shadow: 0 1px 0 rgba(0, 40, 90, .15);
       overflow-wrap: break-word;
     }
-    .card img {
+    .warn img {
       display: block;
       width: 100%;
-      max-width: 320px;
+      max-width: 300px;
       height: auto;
-      margin: 12px auto 16px;
-      border-radius: 14px;
+      margin: 14px auto 18px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 25, 80, .35);
     }
-    .card .thanks { text-align: center; margin-top: 4px; }
+    .warn .thanks { text-align: center; margin: 6px 0 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .warn { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <section class="hero">
-      <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:20%;left:2%;top:4%;--d:0s">
-      <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:11%;right:4%;top:6%;--d:-2s">
-      <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:12%;left:4%;top:58%;--d:-1s">
-      <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:24%;right:0;top:46%;--d:-3.5s">
+  <div class="fx" id="fx" aria-hidden="true"></div>
 
-      <h1>ЭТО — ПРИЛОЖЕНИЕ ЧАТА ТЮЛЕНЧИКА!</h1>
-      <p class="sub">Пора Выйти на новый уровень Событий и Общения</p>
-      <div class="seal" aria-hidden="true">🦭</div>
-      <a class="download" href="ChatTulenchika.apk" download>Скачать Приложение</a>
+  <main>
+    <section class="screen">
+      <div class="hero">
+        <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:20%;left:0;top:2%;--d:0s">
+        <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:11%;right:2%;top:0;--d:-2s">
+        <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:12%;left:2%;top:70%;--d:-1s">
+        <img class="star" src="https://markbartolomeev-blip.github.io/chat_tulenchika/53A7E6DC-64AC-41C9-B50F-4D70069DBA06.png" alt="" style="--w:24%;right:-2%;top:48%;--d:-3.5s">
+
+        <h1>ЭТО — ПРИЛОЖЕНИЕ ЧАТА ТЮЛЕНЧИКА!</h1>
+        <p class="sub">Пора Выйти на новый уровень Событий и Общения</p>
+        <div class="seal" aria-hidden="true">🦭</div>
+        <a class="download" href="ChatTulenchika.apk" download>Скачать Приложение</a>
+      </div>
+      <p class="hint">↓ листайте вниз</p>
     </section>
 
-    <section class="card" aria-label="Внимание">
-      <h2>ВНИМАНИЕ!</h2>
+    <section class="warn" id="warn" aria-label="Внимание">
+      <span class="warn-badge">ВНИМАНИЕ!</span>
       <p>Если у вас появился такой экран:</p>
       <img src="https://i.postimg.cc/Fz2n2vcf/IMG-5635.jpg" alt="Экран Google Play Защиты с предупреждением">
       <p>то необходимо нажать «Подробнее» и «Все равно установить»</p>
@@ -178,5 +282,81 @@
       <p class="thanks">Надеемся на ваше понимание и поддержку =)!</p>
     </section>
   </main>
+
+  <script>
+    (function () {
+      var fx = document.getElementById('fx');
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Шарики: поднимаются вместе с залпом и быстро уходят за верх экрана
+      function launchBalloons(count) {
+        for (var i = 0; i < count; i++) {
+          var b = document.createElement('div');
+          b.className = 'balloon';
+          b.style.setProperty('--s', (42 + Math.random() * 40) + 'px');
+          b.style.setProperty('--t', (2.8 + Math.random() * 0.4) + 's');
+          b.style.setProperty('--d', (Math.random() * 0.5) + 's');
+          b.style.setProperty('--x', ((Math.random() - .5) * 140) + 'px');
+          b.style.left = (4 + Math.random() * 88) + '%';
+          fx.appendChild(b);
+          b.addEventListener('animationend', function (e) { e.target.remove(); });
+        }
+      }
+
+      // Мелкие частички, которые плывут туда-сюда после залпа
+      function launchFlakes(count) {
+        for (var i = 0; i < count; i++) {
+          var f = document.createElement('div');
+          f.className = 'flake';
+          f.style.left = (Math.random() * 100) + '%';
+          f.style.setProperty('--fd', (7 + Math.random() * 4) + 's');
+          f.style.setProperty('--fdl', (Math.random() * 6) + 's');
+          var s = document.createElement('span');
+          s.style.setProperty('--fw', (5 + Math.random() * 4) + 'px');
+          s.style.setProperty('--fc', ['#ffd34d', '#ff5fa2', '#5ee7ff', '#ffffff', '#b38bff', '#8bff7a'][i % 6]);
+          s.style.setProperty('--sw', (1.2 + Math.random() * 1.2) + 's');
+          s.style.setProperty('--sx', (8 + Math.random() * 18) + 'px');
+          f.appendChild(s);
+          fx.appendChild(f);
+        }
+      }
+
+      // Конфетти: один залп при загрузке
+      var colors = ['#ffd34d', '#ff5fa2', '#5ee7ff', '#8bff7a', '#ffffff', '#b38bff'];
+      function burst(count) {
+        for (var k = 0; k < count; k++) {
+          var c = document.createElement('div');
+          c.className = 'confetti';
+          c.style.left = (Math.random() * 100) + '%';
+          c.style.setProperty('--cw', (7 + Math.random() * 8) + 'px');
+          c.style.setProperty('--cc', colors[k % colors.length]);
+          c.style.setProperty('--cd', (2.6 + Math.random() * 2.2) + 's');
+          c.style.setProperty('--cdl', (Math.random() * 0.9) + 's');
+          c.style.setProperty('--cx', ((Math.random() - .5) * 220) + 'px');
+          c.style.setProperty('--cr', (360 + Math.random() * 720) + 'deg');
+          fx.appendChild(c);
+          c.addEventListener('animationend', function (e) { e.target.remove(); });
+        }
+      }
+      if (!reduce) {
+        burst(90);
+        launchBalloons(12);
+        launchFlakes(18);
+      }
+
+      // Предупреждение появляется, когда пользователь прокрутил вниз
+      var warn = document.getElementById('warn');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { warn.classList.add('in'); io.disconnect(); }
+          });
+        }, { threshold: 0.15 });
+        io.observe(warn);
+      } else {
+        warn.classList.add('in');
+      }
+    })();
+  </script>
 </body>
 </html>
