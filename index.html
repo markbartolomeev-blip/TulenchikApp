@@ -185,6 +185,14 @@
       transition: transform .15s ease;
     }
     .download:active { transform: scale(.96); }
+    .latest {
+      margin-top: 14px;
+      font-size: clamp(14px, 3.8vw, 17px);
+      font-weight: 800;
+      opacity: .9;
+      text-shadow: 0 2px 0 rgba(0, 40, 90, .2);
+      animation: pop .9s cubic-bezier(.2, .9, .3, 1.2) .95s both;
+    }
     .hint {
       position: absolute;
       left: 0;
@@ -268,7 +276,8 @@
         <h1>ЭТО — ПРИЛОЖЕНИЕ ЧАТА ТЮЛЕНЧИКА!</h1>
         <p class="sub">Пора Выйти на новый уровень Событий и Общения</p>
         <div class="seal" aria-hidden="true">🦭</div>
-        <a class="download" href="ChatTulenchika.apk" download>Скачать Приложение</a>
+        <a class="download" href="ChatTulenchika_v2.apk" download="ChatTulenchika_v2.apk">Скачать Приложение</a>
+        <p class="latest">Самая новая версия</p>
       </div>
       <p class="hint">↓ листайте вниз</p>
     </section>
